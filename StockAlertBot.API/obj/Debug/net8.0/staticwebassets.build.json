@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "rIaOmBMsM17uL7Iaaajg+CSqRUOgyFzQMVfWnI+EkzI=",
+  "Source": "StockAlertBot.API",
+  "BasePath": "_content/StockAlertBot.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
