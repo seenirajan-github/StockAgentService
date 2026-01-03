@@ -36,7 +36,7 @@ else
 
 var app = builder.Build();
 
-// Enable WAL once on startup
+//Enable WAL once on startup
 using (var scope = app.Services.CreateScope())
 {
     var logger = scope.ServiceProvider
