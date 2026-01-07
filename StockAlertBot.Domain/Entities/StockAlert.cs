@@ -14,7 +14,7 @@ namespace StockAlertBot.Domain.Entities
         public decimal TargetPrice { get; set; }
         public bool IsTriggered { get; set; }
          public bool IsActive { get; set; } = true;
-         public bool Symbol { get; set; } = true;
+        //public bool Symbol { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
          public DateTime? TriggeredAt { get; set; }
     }

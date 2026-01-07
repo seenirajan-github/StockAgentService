@@ -3,45 +3,95 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using StockAlertBot.Application.Interfaces;
+using StockAlertBot.Domain.Entities;
 
 namespace StockAlertBot.Application.Services
 {
     public class StockAlertProcessor : IStockAlertProcessor
     {
-        private readonly IStockPriceService _priceService;
         private readonly IStockAlertRepository _repository;
+    private readonly IStockPriceService _priceService;
+    private readonly INotificationService _notificationService;
+
 
     public StockAlertProcessor(
-         IStockAlertRepository repository,
-        IStockPriceService priceService)
+        IStockAlertRepository repository,
+        IStockPriceService priceService, INotificationService notificationService)
     {
         _repository = repository;
         _priceService = priceService;
+        _notificationService = notificationService;
     }
+
     public async Task ProcessAlertsAsync()
     {
-        var alerts = await _repository.GetActiveAlertsAsync();
+        // 1. Fetch all active, non-triggered alerts
+        var alerts = await _repository.GetAllAsync();
+        var activeAlerts = alerts
+            .Where(a => a.IsActive && !a.IsTriggered)
+            .ToList();
+Console.WriteLine("=== Stock Symbols in DB ===");
 
-        foreach (var alert in alerts)
+foreach (var alert in alerts)
+{
+    Console.WriteLine(alert.StockSymbol);
+}
+        if (!activeAlerts.Any())
+            return;
+
+        // 2. Group alerts by Symbol
+        var alertsBySymbol = activeAlerts
+            .GroupBy(a => a.StockSymbol)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        // 3. Fetch price ONCE per symbol
+        var pricesBySymbol = new Dictionary<string, decimal>();
+
+        foreach (var symbol in alertsBySymbol.Keys)
         {
-            var currentPrice =
-                await _priceService.GetCurrentPriceAsync(alert.StockSymbol);
-
-            var isTriggered = alert.Condition switch
+            try
             {
-                ">" => currentPrice > alert.TargetPrice,
-                "<" => currentPrice < alert.TargetPrice,
-                _ => false
-            };
+                pricesBySymbol[symbol] = await _priceService.GetCurrentPriceAsync(symbol);
 
-            if (isTriggered)
+                Console.WriteLine($"[Processor] {symbol} price fetched: {pricesBySymbol[symbol]}");
+            }
+            catch (Exception ex)
             {
-                alert.IsTriggered = true;
-                alert.TriggeredAt = DateTime.UtcNow;
+                Console.WriteLine($"[Processor] Failed to fetch price for {symbol}: {ex.Message}");
             }
         }
 
+        // 4. Evaluate alerts using cached prices
+        foreach (var (symbol, symbolAlerts) in alertsBySymbol)
+        {
+            if (!pricesBySymbol.TryGetValue(symbol, out var currentPrice))
+                continue; // skip if price unavailable
+
+            foreach (var alert in symbolAlerts)
+            {
+                if (IsTriggered(alert, currentPrice))
+                {
+                    alert.IsTriggered = true;
+                    alert.TriggeredAt = DateTime.UtcNow;
+                    await _notificationService.NotifyAsync(alert, currentPrice);
+                    Console.WriteLine(
+                        $"[Processor] Alert {alert.Id} TRIGGERED for {symbol} at {currentPrice}");
+                }
+            }
+        }
+
+        // 5. Persist updates
         await _repository.SaveChangesAsync();
+    }
+
+    private static bool IsTriggered(StockAlert alert, decimal currentPrice)
+    {
+        return alert.Condition switch
+        {
+            ">" => currentPrice > alert.TargetPrice,
+            "<" => currentPrice < alert.TargetPrice,
+            _ => false
+        };
     }
     }
 }

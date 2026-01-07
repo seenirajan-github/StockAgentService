@@ -13,6 +13,9 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <None Update="stockalerts.db">
+    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+  </None>
   </ItemGroup>
 
   <ItemGroup>
