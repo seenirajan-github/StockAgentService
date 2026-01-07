@@ -37,9 +37,9 @@ namespace StockAlertBot.Infrastructure.Repositories
             .ToListAsync();
     }
 
-    public Task SaveChangesAsync()
+    public async Task SaveChangesAsync()
     {
-        return _db.SaveChangesAsync();
+        await _db.SaveChangesAsync();
     }
     }
 }

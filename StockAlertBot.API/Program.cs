@@ -5,6 +5,7 @@ using StockAlertBot.Application.Services;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Infrastructure.Repositories;
 using StockAlertBot.Infrastructure.InfraServices;
+using StockAlertBot.Infrastructure.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,8 @@ builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
 //builder.Services.AddScoped<IStockPriceService, MockStockPriceService>();
 builder.Services.AddScoped<IStockAlertProcessor, StockAlertProcessor>();
 builder.Services.AddHostedService<StockAlertBackgroundService>();
+builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
+
 if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
 {
     builder.Services.AddScoped<IStockPriceService, MockStockPriceService>();
