@@ -8,7 +8,7 @@ namespace StockAlertBot.Application.Interfaces
 {
     public interface IStockAlertRepository
     {
-        Task AddAsync(StockAlert alert);
+    Task AddAsync(StockAlert alert);
     Task<List<StockAlert>> GetAllAsync();
     Task<List<StockAlert>> GetActiveAlertsAsync();
     Task SaveChangesAsync();

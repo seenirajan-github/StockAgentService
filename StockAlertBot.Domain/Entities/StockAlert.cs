@@ -17,5 +17,7 @@ namespace StockAlertBot.Domain.Entities
         //public bool Symbol { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
          public DateTime? TriggeredAt { get; set; }
+         public string Market { get; set; } = "NSE"; // NSE | BSE | US
+
     }
 }

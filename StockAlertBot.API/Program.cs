@@ -21,21 +21,22 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddHostedService<PriceCheckService>();
 builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
 builder.Services.AddScoped<IStockAlertService, StockAlertService>();
-builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
-//builder.Services.AddScoped<IStockPriceService, MockStockPriceService>();
 builder.Services.AddScoped<IStockAlertProcessor, StockAlertProcessor>();
 builder.Services.AddHostedService<StockAlertBackgroundService>();
 builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 
-if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
-{
-    builder.Services.AddScoped<IStockPriceService, MockStockPriceService>();
-}
-else
-{
-    builder.Services.AddHttpClient<IStockPriceService, RealStockPriceService>();
-}
+// if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
+// {
+//     builder.Services.AddScoped<IStockPriceService, MockStockPriceService>();
+// }
+// else
+// {
+//     //builder.Services.AddHttpClient<IStockPriceService, RealStockPriceService>();
+//     builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 
+// }
 
 var app = builder.Build();
 
