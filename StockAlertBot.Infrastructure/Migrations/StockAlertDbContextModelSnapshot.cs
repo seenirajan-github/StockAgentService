@@ -82,6 +82,28 @@ namespace StockAlertBot.Infrastructure.Migrations
                     b.ToTable("StockAlerts", (string)null);
                 });
 
+            modelBuilder.Entity("StockAlertBot.Domain.Entities.ZerodhaInstrument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Exchange")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("InstrumentToken")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TradingSymbol")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZerodhaInstrument", (string)null);
+                });
+
             modelBuilder.Entity("StockAlertBot.Domain.Entities.ZerodhaSession", b =>
                 {
                     b.Property<int>("Id")

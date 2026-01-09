@@ -7,6 +7,7 @@ using StockAlertBot.Infrastructure.Repositories;
 using StockAlertBot.Infrastructure.InfraServices;
 using StockAlertBot.Infrastructure.Notifications;
 using StockAlertBot.Infrastructure.Zerodha;
+using StockAlertBot.Infrastructure.Zerodha.Instrument;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,8 @@ builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 builder.Services.AddScoped<IZerodhaAuthService, ZerodhaAuthService>();
+builder.Services.AddScoped<ZerodhaInstrumentService>();
+builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>();
 
 // if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
 // {

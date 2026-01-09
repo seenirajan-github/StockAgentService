@@ -72,7 +72,8 @@ namespace StockAlertBot.Infrastructure.Zerodha
 
     public async Task<string> GetValidAccessTokenAsync()
     {
-        var session = await _db.ZerodhaSessions.FirstOrDefaultAsync();
+        var session = await _db.ZerodhaSessions.OrderByDescending(x => x.CreatedAt)
+    .FirstOrDefaultAsync();
 
         if (session == null || session.ExpiresAt < DateTime.UtcNow)
             throw new Exception("Zerodha access token expired. Re-login required.");
