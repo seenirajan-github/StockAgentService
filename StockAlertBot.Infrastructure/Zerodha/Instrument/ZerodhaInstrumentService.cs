@@ -21,32 +21,56 @@ namespace StockAlertBot.Infrastructure.Zerodha.Instrument
 
     public async Task RefreshAsync()
     {
+        int batchSize = 1000;
+int count = 0;
         var token = await _auth.GetValidAccessTokenAsync();
         using var http = new HttpClient();
 
         http.DefaultRequestHeaders.Add("Authorization", $"token {token}");
+http.Timeout = Timeout.InfiniteTimeSpan;
+        using var response = await http.GetAsync(
+    "https://api.kite.trade/instruments",
+    HttpCompletionOption.ResponseHeadersRead);
 
-        var csv = await http.GetStringAsync("https://api.kite.trade/instruments");
+response.EnsureSuccessStatusCode();
 
-        var lines = csv.Split('\n').Skip(1);
+using var stream = await response.Content.ReadAsStreamAsync();
+using var reader = new StreamReader(stream);
 
+string? line;
+bool isHeader = true;
         _db.ZerodhaInstruments.RemoveRange(_db.ZerodhaInstruments);
+await _db.SaveChangesAsync(); 
+        while ((line = await reader.ReadLineAsync()) != null)
+{
+    if (isHeader)
+    {
+        isHeader = false;
+        continue;
+    }
 
-        foreach (var line in lines)
-        {
-            var cols = line.Split(',');
+    var cols = line.Split(',');
 
-            if (cols.Length < 12 || cols[11] != "NSE") continue;
+    if (cols.Length < 12 || cols[11] != "NSE")
+        continue;
 
-            _db.ZerodhaInstruments.Add(new ZerodhaInstrument
-            {
-                InstrumentToken = long.Parse(cols[0]),
-                TradingSymbol = cols[2],
-                Exchange = cols[11]
-            });
-        }
+    _db.ZerodhaInstruments.Add(new ZerodhaInstrument
+    {
+        InstrumentToken = long.Parse(cols[0]),
+        TradingSymbol = cols[2],
+        Exchange = cols[11]
+    });
+     count++;
+    // ✅ BATCH SAVE POINT (THIS IS THE ANSWER)
+    if (count % batchSize == 0)
+    {
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear(); // 🔥 VERY IMPORTANT for memory
+    }
+}
 
         await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
     }
     }
 }
