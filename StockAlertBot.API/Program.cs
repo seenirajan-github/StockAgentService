@@ -8,12 +8,12 @@ using StockAlertBot.Infrastructure.InfraServices;
 using StockAlertBot.Infrastructure.Notifications;
 using StockAlertBot.Infrastructure.Zerodha;
 using StockAlertBot.Infrastructure.Zerodha.Instrument;
-
+using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
 //var connectionString = "Data Source=stockalerts.db";
 var connectionString = builder.Configuration.GetValue<string>("ConnectionStrings:Default");
-
+builder.Logging.ClearProviders();
 builder.Services.AddDbContext<StockAlertDbContext>(options =>
 {
     options.UseSqlite(connectionString);
@@ -31,7 +31,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 builder.Services.AddScoped<IZerodhaAuthService, ZerodhaAuthService>();
 builder.Services.AddScoped<ZerodhaInstrumentService>();
-builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>();
+//builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 
 // if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
 // {
@@ -43,6 +43,21 @@ builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>();
 //     builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 
 // }
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File(
+        path: "Logs/stock-alert-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 5,        // ✅ last 5 days
+        fileSizeLimitBytes: 10_000_000,    // ✅ 10 MB
+        rollOnFileSizeLimit: true,
+        shared: true
+    )
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 var app = builder.Build();
 
