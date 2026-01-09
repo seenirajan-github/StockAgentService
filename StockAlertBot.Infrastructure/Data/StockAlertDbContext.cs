@@ -16,12 +16,14 @@ namespace StockAlertBot.Infrastructure.Data
 
         public DbSet<StockAlert> StockAlerts => Set<StockAlert>();
         public DbSet<AlertLog> AlertLogs => Set<AlertLog>();
+public DbSet<ZerodhaSession> ZerodhaSessions => Set<ZerodhaSession>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<StockAlert>().ToTable("StockAlerts");
             modelBuilder.Entity<AlertLog>().ToTable("AlertLogs");
+            modelBuilder.Entity<ZerodhaSession>().ToTable("ZerodhaSession");
             modelBuilder.Entity<StockAlert>()
                 .HasIndex(x => new { x.StockSymbol, x.IsActive });
         }

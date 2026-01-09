@@ -6,10 +6,12 @@ using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Infrastructure.Repositories;
 using StockAlertBot.Infrastructure.InfraServices;
 using StockAlertBot.Infrastructure.Notifications;
+using StockAlertBot.Infrastructure.Zerodha;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = "Data Source=stockalerts.db";
+//var connectionString = "Data Source=stockalerts.db";
+var connectionString = builder.Configuration.GetValue<string>("ConnectionStrings:Default");
 
 builder.Services.AddDbContext<StockAlertDbContext>(options =>
 {
@@ -26,6 +28,7 @@ builder.Services.AddHostedService<StockAlertBackgroundService>();
 builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
+builder.Services.AddScoped<IZerodhaAuthService, ZerodhaAuthService>();
 
 // if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
 // {
