@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Domain.Entities;
+using StockAlertBot.Domain.Enums;
 
 namespace StockAlertBot.Application.Services
 {
@@ -88,8 +89,8 @@ foreach (var alert in alerts)
     {
         return alert.Condition switch
         {
-            ">" => currentPrice > alert.TargetPrice,
-            "<" => currentPrice < alert.TargetPrice,
+            AlertCondition.GreaterThan => currentPrice > alert.TargetPrice,
+            AlertCondition.LessThan => currentPrice < alert.TargetPrice,
             _ => false
         };
     }

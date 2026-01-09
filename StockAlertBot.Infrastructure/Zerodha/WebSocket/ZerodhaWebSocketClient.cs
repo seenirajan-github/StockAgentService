@@ -65,10 +65,16 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
             }
 
             // NOTE: Zerodha actually sends binary ticks.
-            // For now we log heartbeat / placeholder.
-            _logger.LogDebug("WebSocket message received (size={Size})", result.Count);
+            
+            if (result.MessageType == WebSocketMessageType.Binary)
+{
+    var ticks = ZerodhaBinaryTickParser.Parse(buffer, result.Count);
 
-            // Placeholder – real binary tick parsing comes next
+    foreach (var tick in ticks)
+    {
+        await onTick(tick);
+    }
+}
         }
     }
     }

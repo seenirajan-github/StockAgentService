@@ -5,24 +5,24 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using StockAlertBot.Application.Interfaces;
+using StockAlertBot.Domain.Enums;
 using StockAlertBot.Infrastructure.Data;
 using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 
-namespace StockAlertBot.Infrastructure.InfraServices
+namespace StockAlertBot.Infrastructure.Services
 {
     public class ZerodhaTickDispatcher
     {
         private readonly StockAlertDbContext _db;
     private readonly ILogger<ZerodhaTickDispatcher> _logger;
-    private readonly IStockPriceService _stockPriceService;
-
+private readonly IAlertEvaluator _alertEvaluator;
     public ZerodhaTickDispatcher(
         StockAlertDbContext db,
-        IStockPriceService stockPriceService,
-        ILogger<ZerodhaTickDispatcher> logger)
+    IAlertEvaluator alertEvaluator,
+    ILogger<ZerodhaTickDispatcher> logger)
     {
         _db = db;
-        _stockPriceService = stockPriceService;
+        _alertEvaluator = alertEvaluator;
         _logger = logger;
     }
 
@@ -44,10 +44,11 @@ namespace StockAlertBot.Infrastructure.InfraServices
         // 🔥 THIS IS THE KEY PART
         // Reuse existing alert logic (NO changes)
 
-        // await _stockPriceService.ProcessPriceAsync(
-        //     symbol: instrument,
-        //     price: tick.LastPrice,
-        //     market: Market.NSE);
+        await _alertEvaluator.EvaluateAsync(
+    symbol: instrument,
+    price: tick.LastPrice,
+    market: Market.NSE);
+
     }
     }
 }

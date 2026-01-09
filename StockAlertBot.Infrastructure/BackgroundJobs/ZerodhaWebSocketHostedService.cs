@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Infrastructure.Data;
+using StockAlertBot.Infrastructure.Services;
 using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 
 namespace StockAlertBot.Infrastructure.BackgroundJobs
@@ -54,22 +55,16 @@ namespace StockAlertBot.Infrastructure.BackgroundJobs
                 await wsClient.ConnectAsync(apiKey, accessToken, stoppingToken);
                 await wsClient.SubscribeAsync(tokens, stoppingToken);
 
-                await wsClient.ReceiveAsync(
-                    async tick =>
-                    {
-                        // 🔥 IMPORTANT
-                        // DO NOT put logic here
-                        // Just forward to existing alert engine
+                var dispatcher =
+    scope.ServiceProvider.GetRequiredService<ZerodhaTickDispatcher>();
 
-                        _logger.LogTrace(
-                            "Tick received: Token={Token}, Price={Price}",
-                            tick.InstrumentToken,
-                            tick.LastPrice);
+await wsClient.ReceiveAsync(
+    async tick =>
+    {
+        await dispatcher.DispatchAsync(tick);
+    },
+    stoppingToken);
 
-                        // TODO: call existing alert evaluator
-                        await Task.CompletedTask;
-                    },
-                    stoppingToken);
             }
             catch (Exception ex)
             {
