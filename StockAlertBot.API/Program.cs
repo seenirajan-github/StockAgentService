@@ -9,6 +9,7 @@ using StockAlertBot.Infrastructure.Notifications;
 using StockAlertBot.Infrastructure.Zerodha;
 using StockAlertBot.Infrastructure.Zerodha.Instrument;
 using Serilog;
+using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 var builder = WebApplication.CreateBuilder(args);
 
 //var connectionString = "Data Source=stockalerts.db";
@@ -31,6 +32,9 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 builder.Services.AddScoped<IZerodhaAuthService, ZerodhaAuthService>();
 builder.Services.AddScoped<ZerodhaInstrumentService>();
+builder.Services.AddSingleton<ZerodhaWebSocketClient>();
+builder.Services.AddHostedService<ZerodhaWebSocketHostedService>();
+// builder.Services.AddScoped<ZerodhaTickDispatcher>();
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 
 // if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))
