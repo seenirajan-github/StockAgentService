@@ -15,20 +15,25 @@ namespace StockAlertBot.Infrastructure.InfraServices
     {
         private readonly HttpClient _httpClient;
     private readonly IConfiguration _config;
-
-    public ZerodhaStockPriceService(HttpClient httpClient, IConfiguration config)
+private readonly IZerodhaAuthService _authService;
+    private readonly ZerodhaInstrumentCache _instrumentCache;
+    public ZerodhaStockPriceService(HttpClient httpClient, IConfiguration config,IZerodhaAuthService authService,
+        ZerodhaInstrumentCache instrumentCache)
     {
         _httpClient = httpClient;
         _config = config;
+        _authService=authService;
+        _instrumentCache=instrumentCache;
     }
 
     public async Task<decimal> GetCurrentPriceAsync(string symbol)
     {
         // symbol example: "NSE:TCS"
-        if (!ZerodhaInstrumentMap.Tokens.TryGetValue(symbol, out var token))
+        if (!_instrumentCache.TryGetSymbolToken(symbol, out var token))
         {
-            throw new Exception($"Instrument token not found for {symbol}");
+    throw new Exception($"Instrument token not found for {symbol}");
         }
+
 
         var request = new HttpRequestMessage(
             HttpMethod.Get,

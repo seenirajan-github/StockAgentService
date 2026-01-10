@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 
 namespace StockAlertBot.Infrastructure.Zerodha
 {
+    [Obsolete("Replaced by ZerodhaInstrumentCache")]
     public class ZerodhaInstrumentMap
     {
           public static readonly Dictionary<string, int> Tokens = new()

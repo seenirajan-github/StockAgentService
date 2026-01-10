@@ -10,7 +10,9 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
 {
     public class ZerodhaInstrumentCache
     {
-     private readonly Dictionary<long, string> _map = new();
+     private readonly Dictionary<long, string> _tokenToSymbol = new();
+private readonly Dictionary<string, long> _symbolToToken =
+    new(StringComparer.OrdinalIgnoreCase);
     private readonly ILogger<ZerodhaInstrumentCache> _logger;
 
     public ZerodhaInstrumentCache(
@@ -25,16 +27,20 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
             .GetRequiredService<StockAlertDbContext>();
 
         foreach (var item in db.ZerodhaInstruments)
-        {
-            _map[item.InstrumentToken] = item.TradingSymbol;
-        }
+{
+    _tokenToSymbol[item.InstrumentToken] = item.TradingSymbol;
+    _symbolToToken[item.TradingSymbol] = item.InstrumentToken;
+}
 
         _logger.LogInformation(
             "Zerodha instrument cache loaded: {Count} symbols",
-            _map.Count);
+            _tokenToSymbol.Count);
     }
 
     public bool TryGetSymbol(long token, out string symbol)
-        => _map.TryGetValue(token, out symbol!);
+        => _tokenToSymbol.TryGetValue(token, out symbol!);
+    public bool TryGetSymbolToken(string symbol, out long token)
+    => _symbolToToken.TryGetValue(symbol, out token);
+
     }
 }
