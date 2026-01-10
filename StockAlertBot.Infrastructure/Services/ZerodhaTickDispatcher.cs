@@ -12,43 +12,39 @@ using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 namespace StockAlertBot.Infrastructure.Services
 {
     public class ZerodhaTickDispatcher
-    {
-        private readonly StockAlertDbContext _db;
+    {private readonly ZerodhaInstrumentCache _cache;
+    private readonly ZerodhaTickThrottle _throttle;
+    private readonly IAlertEvaluator _alertEvaluator;
     private readonly ILogger<ZerodhaTickDispatcher> _logger;
-private readonly IAlertEvaluator _alertEvaluator;
+
     public ZerodhaTickDispatcher(
-        StockAlertDbContext db,
-    IAlertEvaluator alertEvaluator,
-    ILogger<ZerodhaTickDispatcher> logger)
+        ZerodhaInstrumentCache cache,
+        ZerodhaTickThrottle throttle,
+        IAlertEvaluator alertEvaluator,
+        ILogger<ZerodhaTickDispatcher> logger)
     {
-        _db = db;
+        _cache = cache;
+        _throttle = throttle;
         _alertEvaluator = alertEvaluator;
         _logger = logger;
     }
 
     public async Task DispatchAsync(ZerodhaTick tick)
     {
-        var instrument = await _db.ZerodhaInstruments
-            .Where(x => x.InstrumentToken == tick.InstrumentToken)
-            .Select(x => x.TradingSymbol)
-            .FirstOrDefaultAsync();
+        if (!_throttle.ShouldProcess(tick))
+            return;
 
-        if (instrument == null)
+        if (!_cache.TryGetSymbol(tick.InstrumentToken, out var symbol))
             return;
 
         _logger.LogTrace(
-            "Dispatching tick: {Symbol} {Price}",
-            instrument,
+            "Tick: {Symbol} {Price}",
+            symbol,
             tick.LastPrice);
 
-        // 🔥 THIS IS THE KEY PART
-        // Reuse existing alert logic (NO changes)
-
         await _alertEvaluator.EvaluateAsync(
-    symbol: instrument,
-    price: tick.LastPrice,
-    market: Market.NSE);
-
-    }
-    }
+            symbol,
+            tick.LastPrice,
+            Market.NSE);
+    }    }
 }

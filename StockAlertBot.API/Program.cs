@@ -37,6 +37,9 @@ builder.Services.AddSingleton<ZerodhaWebSocketClient>();
 builder.Services.AddHostedService<ZerodhaWebSocketHostedService>();
 builder.Services.AddScoped<IAlertEvaluator, AlertEvaluator>();
 builder.Services.AddScoped<ZerodhaTickDispatcher>();
+builder.Services.AddSingleton<ZerodhaInstrumentCache>();
+builder.Services.AddSingleton<ZerodhaTickThrottle>();
+
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 
 // if (builder.Configuration.GetValue<bool>("StockApi:UseMock"))

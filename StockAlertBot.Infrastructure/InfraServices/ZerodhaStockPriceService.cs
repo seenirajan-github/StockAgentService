@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using StockAlertBot.Infrastructure.Zerodha;
 using StockAlertBot.Application.Interfaces;
+using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 
 namespace StockAlertBot.Infrastructure.InfraServices
 {
