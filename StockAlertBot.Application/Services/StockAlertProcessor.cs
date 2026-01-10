@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Domain.Entities;
 using StockAlertBot.Domain.Enums;
@@ -13,15 +14,17 @@ namespace StockAlertBot.Application.Services
         private readonly IStockAlertRepository _repository;
     private readonly IStockPriceService _priceService;
     private readonly INotificationService _notificationService;
-
-
+    private readonly IWebSocketHealth _wsHealth;
+private readonly ILogger _logger;
     public StockAlertProcessor(
         IStockAlertRepository repository,
-        IStockPriceService priceService, INotificationService notificationService)
+        IStockPriceService priceService, ILogger<StockAlertProcessor> logger,INotificationService notificationService,IWebSocketHealth health)
     {
         _repository = repository;
         _priceService = priceService;
         _notificationService = notificationService;
+        _wsHealth=health;
+        _logger=logger;
     }
 
     public async Task ProcessAlertsAsync()
@@ -53,6 +56,19 @@ foreach (var alert in alerts)
             var alert = alertGroup.First();
             try
             {
+                if (alert.Market == Market.NSE && _wsHealth.IsHealthy())
+    {
+        _logger.LogInformation(
+            "[Processor] Skipping REST polling for {Symbol} (WS healthy)",
+            alert.StockSymbol);
+
+        continue;
+    }
+
+    _logger.LogInformation(
+        "[Processor] Using REST polling for {Market}:{Symbol}",
+        alert.Market,
+        alert.StockSymbol);
                 pricesBySymbol[alert.StockSymbol] = await _priceService.GetCurrentPriceAsync(alert.StockSymbol, alert.Market);
 
                 Console.WriteLine($"[Processor] {alert.Market}:{alert.StockSymbol} price fetched: {pricesBySymbol[alert.StockSymbol]}");

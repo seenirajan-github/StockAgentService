@@ -40,6 +40,11 @@ builder.Services.AddScoped<ZerodhaTickDispatcher>();
 builder.Services.AddSingleton<ZerodhaInstrumentCache>();
 builder.Services.AddSingleton<ZerodhaTickThrottle>();
 builder.Services.AddSingleton<IMarketResolver, MarketResolver>();
+builder.Services.AddSingleton<ZerodhaWebSocketHealth>();
+builder.Services.AddSingleton<IWebSocketHealth>(
+    sp => sp.GetRequiredService<ZerodhaWebSocketHealth>());
+builder.Services.AddSingleton<IWebSocketHealthWriter>(
+    sp => sp.GetRequiredService<ZerodhaWebSocketHealth>());
 
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 

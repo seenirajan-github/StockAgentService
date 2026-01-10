@@ -8,7 +8,7 @@ namespace StockAlertBot.Application.Interfaces
 {
     public interface IZerodhaAuthService
     {
-        Task<string> GenerateLoginUrlAsync();
+    Task<string> GenerateLoginUrlAsync();
     Task HandleCallbackAsync(string requestToken);
     Task<string> GetValidAccessTokenAsync();
     Task<ZerodhaSession> GetValidSessionAsync();

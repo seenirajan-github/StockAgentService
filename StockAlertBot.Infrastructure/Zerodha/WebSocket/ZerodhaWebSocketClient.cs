@@ -12,10 +12,12 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
     public class ZerodhaWebSocketClient
     {
         private readonly ILogger<ZerodhaWebSocketClient> _logger;
+private readonly IWebSocketHealthWriter _health;
     private ClientWebSocket _socket = new();
 
-    public ZerodhaWebSocketClient(ILogger<ZerodhaWebSocketClient> logger)
+    public ZerodhaWebSocketClient(IWebSocketHealthWriter health, ILogger<ZerodhaWebSocketClient> logger)
     {
+        _health=health;
         _logger = logger;
     }
 
@@ -28,6 +30,7 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
         await _socket.ConnectAsync(new Uri(url), ct);
 
         _logger.LogInformation("Zerodha WebSocket connected");
+        _health.MarkConnected();
     }
 
     public async Task SubscribeAsync(IEnumerable<long> instrumentTokens, CancellationToken ct)
@@ -61,6 +64,7 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
             if (result.MessageType == WebSocketMessageType.Close)
             {
                 _logger.LogWarning("Zerodha WebSocket closed by server");
+                _health.MarkDisconnected();
                 break;
             }
 
@@ -73,6 +77,7 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
     foreach (var tick in ticks)
     {
         await onTick(tick);
+        _health.MarkTickReceived();
     }
 }
         }

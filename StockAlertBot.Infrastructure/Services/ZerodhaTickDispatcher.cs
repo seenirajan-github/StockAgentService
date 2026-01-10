@@ -37,8 +37,8 @@ namespace StockAlertBot.Infrastructure.Services
         if (!_cache.TryGetSymbol(tick.InstrumentToken, out var symbol))
             return;
 
-        _logger.LogTrace(
-            "Tick: {Symbol} {Price}",
+        _logger.LogInformation(
+            "[WS] Tick received: {Symbol} {Price}",
             symbol,
             tick.LastPrice);
 
