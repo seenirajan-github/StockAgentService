@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using StockAlertBot.Infrastructure.Zerodha;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Infrastructure.Zerodha.WebSocket;
+using StockAlertBot.Domain.Enums;
 
 namespace StockAlertBot.Infrastructure.InfraServices
 {
@@ -26,10 +27,10 @@ private readonly IZerodhaAuthService _authService;
         _instrumentCache=instrumentCache;
     }
 
-    public async Task<decimal> GetCurrentPriceAsync(string symbol)
+    public async Task<decimal> GetCurrentPriceAsync(string symbol, Market market)
     {
         // symbol example: "NSE:TCS"
-        if (!_instrumentCache.TryGetSymbolToken(symbol, out var token))
+        if (!_instrumentCache.TryGetSymbolToken(symbol, market, out var token))
         {
     throw new Exception($"Instrument token not found for {symbol}");
         }

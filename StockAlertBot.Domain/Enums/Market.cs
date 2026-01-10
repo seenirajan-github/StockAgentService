@@ -2,7 +2,9 @@ namespace StockAlertBot.Domain.Enums
 {
     public enum Market
     {
-        US = 1,
-    NSE = 2
+        NSE = 1,
+    BSE = 2,
+        US = 3
+    
     }
 }

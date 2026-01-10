@@ -48,17 +48,18 @@ foreach (var alert in alerts)
         // 3. Fetch price ONCE per symbol
         var pricesBySymbol = new Dictionary<string, decimal>();
 
-        foreach (var symbol in alertsBySymbol.Keys)
+        foreach (var alertGroup in activeAlerts.GroupBy(a => a.StockSymbol))
         {
+            var alert = alertGroup.First();
             try
             {
-                pricesBySymbol[symbol] = await _priceService.GetCurrentPriceAsync(symbol);
+                pricesBySymbol[alert.StockSymbol] = await _priceService.GetCurrentPriceAsync(alert.StockSymbol, alert.Market);
 
-                Console.WriteLine($"[Processor] {symbol} price fetched: {pricesBySymbol[symbol]}");
+                Console.WriteLine($"[Processor] {alert.Market}:{alert.StockSymbol} price fetched: {pricesBySymbol[alert.StockSymbol]}");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[Processor] Failed to fetch price for {symbol}: {ex.Message}");
+                Console.WriteLine($"[Processor] Failed to fetch price for {alert.Market}:{alert.StockSymbol}: {ex.Message}");
             }
         }
 

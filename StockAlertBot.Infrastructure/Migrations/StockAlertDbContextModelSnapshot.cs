@@ -44,9 +44,8 @@ namespace StockAlertBot.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Condition")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Condition")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
@@ -57,9 +56,8 @@ namespace StockAlertBot.Infrastructure.Migrations
                     b.Property<bool>("IsTriggered")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Market")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Market")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()

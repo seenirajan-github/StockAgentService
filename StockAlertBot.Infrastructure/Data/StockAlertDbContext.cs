@@ -28,6 +28,10 @@ public DbSet<ZerodhaInstrument> ZerodhaInstruments => Set<ZerodhaInstrument>();
             modelBuilder.Entity<ZerodhaInstrument>().ToTable("ZerodhaInstrument");
             modelBuilder.Entity<StockAlert>()
                 .HasIndex(x => new { x.StockSymbol, x.IsActive });
+            modelBuilder.Entity<StockAlert>()
+    .Property(x => x.Market)
+    .IsRequired();
+
         }
     }
 }

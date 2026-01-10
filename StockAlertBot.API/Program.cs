@@ -39,6 +39,7 @@ builder.Services.AddScoped<IAlertEvaluator, AlertEvaluator>();
 builder.Services.AddScoped<ZerodhaTickDispatcher>();
 builder.Services.AddSingleton<ZerodhaInstrumentCache>();
 builder.Services.AddSingleton<ZerodhaTickThrottle>();
+builder.Services.AddSingleton<IMarketResolver, MarketResolver>();
 
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 

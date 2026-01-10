@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using StockAlertBot.Domain.Enums;
 using StockAlertBot.Infrastructure.Data;
 
 namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
@@ -11,8 +12,8 @@ namespace StockAlertBot.Infrastructure.Zerodha.WebSocket
     public class ZerodhaInstrumentCache
     {
      private readonly Dictionary<long, string> _tokenToSymbol = new();
-private readonly Dictionary<string, long> _symbolToToken =
-    new(StringComparer.OrdinalIgnoreCase);
+private readonly Dictionary<(Market Market, string Symbol), long> _symbolToToken =
+    new();
     private readonly ILogger<ZerodhaInstrumentCache> _logger;
 
     public ZerodhaInstrumentCache(
@@ -28,8 +29,11 @@ private readonly Dictionary<string, long> _symbolToToken =
 
         foreach (var item in db.ZerodhaInstruments)
 {
+    var market = item.Exchange == "NSE"
+        ? Market.NSE
+        : Market.BSE;
     _tokenToSymbol[item.InstrumentToken] = item.TradingSymbol;
-    _symbolToToken[item.TradingSymbol] = item.InstrumentToken;
+    _symbolToToken[(market,item.TradingSymbol)] = item.InstrumentToken;
 }
 
         _logger.LogInformation(
@@ -39,8 +43,12 @@ private readonly Dictionary<string, long> _symbolToToken =
 
     public bool TryGetSymbol(long token, out string symbol)
         => _tokenToSymbol.TryGetValue(token, out symbol!);
-    public bool TryGetSymbolToken(string symbol, out long token)
-    => _symbolToToken.TryGetValue(symbol, out token);
+    public bool TryGetSymbolToken(string symbol, Market market, out long token)
+    => _symbolToToken.TryGetValue((market, symbol), out token);
+public bool Exists(string symbol, Market market)
+{
+    return _symbolToToken.ContainsKey((market, symbol));
+}
 
     }
 }

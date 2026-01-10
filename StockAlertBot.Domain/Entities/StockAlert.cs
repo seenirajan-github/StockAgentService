@@ -11,14 +11,14 @@ namespace StockAlertBot.Domain.Entities
         public int Id { get; set; }
         public string PhoneNumber { get; set; } = string.Empty;
         public string StockSymbol { get; set; } = string.Empty;
-        public AlertCondition Condition { get; set; } = 0; // ABOVE / BELOW
+        public AlertCondition Condition { get; set; } // ABOVE / BELOW
         public decimal TargetPrice { get; set; }
         public bool IsTriggered { get; set; }
          public bool IsActive { get; set; } = true;
         //public bool Symbol { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
          public DateTime? TriggeredAt { get; set; }
-         public Market Market { get; set; } = 0; // NSE | BSE | US
+         public Market Market { get; set; } // NSE | BSE | US
 
     }
 }
