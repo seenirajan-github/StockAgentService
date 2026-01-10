@@ -87,5 +87,20 @@ namespace StockAlertBot.Infrastructure.Zerodha
         var input = $"{apiKey}{requestToken}{apiSecret}";
         return Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(input))).ToLower();
     }
+    public async Task<ZerodhaSession> GetValidSessionAsync()
+{
+    var session = await _db.ZerodhaSessions
+        .OrderByDescending(x => x.CreatedAt)
+        .FirstOrDefaultAsync();
+
+    if (session == null)
+        throw new InvalidOperationException("No Zerodha session found");
+
+    if (session.ExpiresAt <= DateTime.UtcNow)
+        throw new InvalidOperationException("Zerodha session expired");
+
+    return session;
+}
+
     }
 }

@@ -9,6 +9,8 @@ using StockAlertBot.Infrastructure.Zerodha;
 using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 using StockAlertBot.Domain.Enums;
+using StockAlertBot.Infrastructure.Zerodha.Instrument;
+
 
 namespace StockAlertBot.Infrastructure.InfraServices
 {
@@ -18,6 +20,7 @@ namespace StockAlertBot.Infrastructure.InfraServices
     private readonly IConfiguration _config;
 private readonly IZerodhaAuthService _authService;
     private readonly ZerodhaInstrumentCache _instrumentCache;
+
     public ZerodhaStockPriceService(HttpClient httpClient, IConfiguration config,IZerodhaAuthService authService,
         ZerodhaInstrumentCache instrumentCache)
     {
@@ -25,28 +28,37 @@ private readonly IZerodhaAuthService _authService;
         _config = config;
         _authService=authService;
         _instrumentCache=instrumentCache;
+        _httpClient.BaseAddress = new Uri("https://api.kite.trade/");
     }
 
     public async Task<decimal> GetCurrentPriceAsync(string symbol, Market market)
     {
+         var session = await _authService.GetValidSessionAsync();
+
+    _httpClient.DefaultRequestHeaders.Clear();
+    _httpClient.DefaultRequestHeaders.Add("X-Kite-Version", "3");
+    _httpClient.DefaultRequestHeaders.Add(
+        "Authorization",
+        $"token {_config["Zerodha:ApiKey"]}:{session.AccessToken}");
         // symbol example: "NSE:TCS"
         if (!_instrumentCache.TryGetSymbolToken(symbol, market, out var token))
         {
     throw new Exception($"Instrument token not found for {symbol}");
         }
 
+        var instrument =
+    ZerodhaInstrumentFormatter.ToQuoteSymbol(symbol, market);
+        // var request = new HttpRequestMessage(
+        //     HttpMethod.Get,
+        //     $"{_config["Zerodha:BaseUrl"]}/quote/ltp?i={instrument}");
 
-        var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            $"{_config["Zerodha:BaseUrl"]}/quote/ltp?i={symbol}");
+        // request.Headers.Authorization =
+        //     new AuthenticationHeaderValue(
+        //         "token",
+        //         $"{_config["Zerodha:ApiKey"]}:{_config["Zerodha:AccessToken"]}");
+Console.WriteLine($"[Zerodha] Fetching price for {instrument}");
 
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue(
-                "token",
-                $"{_config["Zerodha:ApiKey"]}:{_config["Zerodha:AccessToken"]}");
-Console.WriteLine($"[Zerodha] Fetching price for {symbol}");
-
-        var response = await _httpClient.SendAsync(request);
+        var response = await _httpClient.GetAsync($"quote/ltp?i={instrument}");
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -54,10 +66,10 @@ Console.WriteLine($"[Zerodha] Fetching price for {symbol}");
 
         var price = doc.RootElement
             .GetProperty("data")
-            .GetProperty(symbol)
+            .GetProperty(instrument)
             .GetProperty("last_price")
             .GetDecimal();
-Console.WriteLine($"[Zerodha] {symbol} price fetched: {price}");
+Console.WriteLine($"[Zerodha] {instrument} price fetched: {price}");
 
         return price;
     }
