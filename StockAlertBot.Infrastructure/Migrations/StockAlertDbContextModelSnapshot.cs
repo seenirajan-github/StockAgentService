@@ -47,9 +47,8 @@ namespace StockAlertBot.Infrastructure.Migrations
                     b.Property<int>("AlertId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Channel")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Channel")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
@@ -112,6 +111,30 @@ namespace StockAlertBot.Infrastructure.Migrations
                     b.HasIndex("StockSymbol", "IsActive");
 
                     b.ToTable("StockAlerts", (string)null);
+                });
+
+            modelBuilder.Entity("StockAlertBot.Domain.Entities.WhatsAppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsSubscribed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WhatsAppUsers");
                 });
 
             modelBuilder.Entity("StockAlertBot.Domain.Entities.ZerodhaInstrument", b =>

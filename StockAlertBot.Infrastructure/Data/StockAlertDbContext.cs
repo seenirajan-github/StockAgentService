@@ -20,6 +20,8 @@ namespace StockAlertBot.Infrastructure.Data
         public DbSet<ZerodhaSession> ZerodhaSessions => Set<ZerodhaSession>();
         public DbSet<ZerodhaInstrument> ZerodhaInstruments => Set<ZerodhaInstrument>();
         public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<WhatsAppUser> WhatsAppUsers => Set<WhatsAppUser>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

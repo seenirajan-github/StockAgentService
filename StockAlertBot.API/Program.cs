@@ -11,6 +11,9 @@ using StockAlertBot.Infrastructure.Zerodha.Instrument;
 using Serilog;
 using StockAlertBot.Infrastructure.Zerodha.WebSocket;
 using StockAlertBot.Infrastructure.Services;
+using StockAlertBot.Application.Interfaces.WhatsAppInterfaces;
+using StockAlertBot.Infrastructure.Notifications.WhatsappInfraNotifications;
+using StockAlertBot.Infrastructure.Notifications.WhatsappAlertsParser;
 var builder = WebApplication.CreateBuilder(args);
 
 //var connectionString = "Data Source=stockalerts.db";
@@ -45,6 +48,13 @@ builder.Services.AddSingleton<IWebSocketHealth>(
 builder.Services.AddSingleton<IWebSocketHealthWriter>(
     sp => sp.GetRequiredService<ZerodhaWebSocketHealth>());
 builder.Services.AddScoped<INotificationQueue, NotificationQueue>();
+builder.Services.AddScoped<IWhatsAppMessageHandler, WhatsAppMessageHandler>();
+builder.Services.AddScoped<IWhatsAppSender, WhatsAppSender>();
+builder.Services.AddScoped<IAlertTextParser, AlertTextParser>();
+builder.Services.AddScoped<IAlertLimitService, AlertLimitService>();
+
+builder.Services.AddHttpClient();
+
 
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 
