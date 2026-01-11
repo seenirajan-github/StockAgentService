@@ -28,7 +28,6 @@ builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
 builder.Services.AddScoped<IStockAlertService, StockAlertService>();
 builder.Services.AddScoped<IStockAlertProcessor, StockAlertProcessor>();
 builder.Services.AddHostedService<StockAlertBackgroundService>();
-builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IStockPriceService, ZerodhaStockPriceService>();
 builder.Services.AddScoped<IZerodhaAuthService, ZerodhaAuthService>();
@@ -45,6 +44,7 @@ builder.Services.AddSingleton<IWebSocketHealth>(
     sp => sp.GetRequiredService<ZerodhaWebSocketHealth>());
 builder.Services.AddSingleton<IWebSocketHealthWriter>(
     sp => sp.GetRequiredService<ZerodhaWebSocketHealth>());
+builder.Services.AddScoped<INotificationQueue, NotificationQueue>();
 
 //builder.Services.AddHostedService<ZerodhaInstrumentRefreshJob>(); // Uncomment when production for testing already data is available
 

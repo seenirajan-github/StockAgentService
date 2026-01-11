@@ -4,21 +4,22 @@ using System.Linq;
 using System.Threading.Tasks;
 using StockAlertBot.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using StockAlertBot.Infrastructure.Notifications;
 
 namespace StockAlertBot.Infrastructure.Data
 {
     public class StockAlertDbContext : DbContext
     {
-         public StockAlertDbContext(DbContextOptions<StockAlertDbContext> options)
-            : base(options)
+        public StockAlertDbContext(DbContextOptions<StockAlertDbContext> options)
+           : base(options)
         {
         }
 
         public DbSet<StockAlert> StockAlerts => Set<StockAlert>();
         public DbSet<AlertLog> AlertLogs => Set<AlertLog>();
-public DbSet<ZerodhaSession> ZerodhaSessions => Set<ZerodhaSession>();
-public DbSet<ZerodhaInstrument> ZerodhaInstruments => Set<ZerodhaInstrument>();
-
+        public DbSet<ZerodhaSession> ZerodhaSessions => Set<ZerodhaSession>();
+        public DbSet<ZerodhaInstrument> ZerodhaInstruments => Set<ZerodhaInstrument>();
+        public DbSet<Notification> Notifications => Set<Notification>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -31,7 +32,7 @@ public DbSet<ZerodhaInstrument> ZerodhaInstruments => Set<ZerodhaInstrument>();
             modelBuilder.Entity<StockAlert>()
     .Property(x => x.Market)
     .IsRequired();
-
+            modelBuilder.ApplyConfiguration(new NotificationConfiguration());
         }
     }
 }

@@ -13,18 +13,18 @@ namespace StockAlertBot.Application.Services
     {
         private readonly IStockAlertRepository _repository;
         private readonly IStockPriceService _priceService;
-        private readonly INotificationService _notificationService;
         private readonly IWebSocketHealth _wsHealth;
         private readonly IAlertEvaluator _alertevaluator;
         private readonly ILogger _logger;
         public StockAlertProcessor(
             IStockAlertRepository repository,
-            IStockPriceService priceService, ILogger<StockAlertProcessor> logger, INotificationService notificationService, IWebSocketHealth health,
+            IStockPriceService priceService,
+            ILogger<StockAlertProcessor> logger,
+            IWebSocketHealth health,
             IAlertEvaluator alertEvaluator)
         {
             _repository = repository;
             _priceService = priceService;
-            _notificationService = notificationService;
             _wsHealth = health;
             _logger = logger;
             _alertevaluator = alertEvaluator;
@@ -74,14 +74,13 @@ namespace StockAlertBot.Application.Services
                         alert.StockSymbol);
                     pricesBySymbol[alert.StockSymbol] = await _priceService.GetCurrentPriceAsync(alert.StockSymbol, alert.Market);
                     Console.WriteLine($"[Processor] {alert.Market}:{alert.StockSymbol} price fetched: {pricesBySymbol[alert.StockSymbol]}");
-                    
+
                     if (!pricesBySymbol.TryGetValue(alert.StockSymbol, out var currentPrice))
                         continue; // skip if price unavailable
                     if (IsTriggered(alert, currentPrice))
                     {
                         alert.IsTriggered = true;
                         alert.TriggeredAt = DateTime.UtcNow;
-                        await _notificationService.NotifyAsync(alert, currentPrice);
                         await _alertevaluator.EvaluateAsync(
             alert.StockSymbol,
             currentPrice, alert.Market
@@ -96,27 +95,6 @@ namespace StockAlertBot.Application.Services
                 }
             }
 
-            // 4. Evaluate alerts using cached prices
-            // foreach (var (symbol, symbolAlerts) in alertsBySymbol)
-            // {
-            //     if (!pricesBySymbol.TryGetValue(symbol, out var currentPrice))
-            //         continue; // skip if price unavailable
-
-            //     foreach (var alert in symbolAlerts)
-            //     {
-            //         if (IsTriggered(alert, currentPrice))
-            //         {
-            //             alert.IsTriggered = true;
-            //             alert.TriggeredAt = DateTime.UtcNow;
-            //             await _notificationService.NotifyAsync(alert, currentPrice);
-            //             Console.WriteLine(
-            //                 $"[Processor] Alert {alert.Id} TRIGGERED for {symbol} at {currentPrice}");
-            //         }
-            //     }
-            // }
-
-            // // 5. Persist updates
-            // await _repository.SaveChangesAsync();
         }
 
         private static bool IsTriggered(StockAlert alert, decimal currentPrice)

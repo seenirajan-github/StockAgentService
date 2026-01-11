@@ -12,18 +12,20 @@ namespace StockAlertBot.Application.Services
     {
     private readonly IStockAlertRepository _db;
     private readonly ILogger<AlertEvaluator> _logger;
-
+private readonly INotificationQueue _notificationqueue;
     public AlertEvaluator(
          IStockAlertRepository db,
-        ILogger<AlertEvaluator> logger)
+        ILogger<AlertEvaluator> logger, INotificationQueue queue)
     {
         _db = db;
         _logger = logger;
+        _notificationqueue=queue;
     }
 
     public async Task EvaluateAsync(string symbol, decimal price, Market market)
     {
         var alerts = await _db.GetActiveAlertsAsync(symbol, market);
+        var triggeredAlerts = new List<int>();
         foreach (var alert in alerts)
         {
             bool isTriggered =
@@ -36,6 +38,7 @@ namespace StockAlertBot.Application.Services
 
             alert.IsTriggered = true;
             alert.TriggeredAt = DateTime.UtcNow;
+            triggeredAlerts.Add(alert.Id);
 
             _logger.LogInformation(
                 "Alert triggered: {Symbol} {Condition} {Target} @ {Price}",
@@ -48,6 +51,9 @@ namespace StockAlertBot.Application.Services
         }
 
         await _db.SaveChangesAsync();
+        foreach(var id in triggeredAlerts)
+        {await _notificationqueue.QueueAsync(id);}
+        
     }
     }
 }
