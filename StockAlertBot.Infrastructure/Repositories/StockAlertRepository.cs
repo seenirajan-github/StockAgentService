@@ -6,6 +6,7 @@ using StockAlertBot.Application.Interfaces;
 using StockAlertBot.Domain.Entities;
 using StockAlertBot.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using StockAlertBot.Domain.Enums;
 
 namespace StockAlertBot.Infrastructure.Repositories
 {
@@ -35,6 +36,18 @@ namespace StockAlertBot.Infrastructure.Repositories
         return _db.StockAlerts
             .Where(a => !a.IsTriggered)
             .ToListAsync();
+    }
+    public async Task<List<StockAlert>> GetActiveAlertsAsync(
+    string symbol,
+    Market market)
+    {
+    return await _db.StockAlerts
+        .Where(a =>
+            a.IsActive &&
+            !a.IsTriggered &&
+            a.StockSymbol == symbol &&
+            a.Market == market)
+        .ToListAsync();
     }
 
     public async Task SaveChangesAsync()

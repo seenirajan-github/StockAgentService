@@ -9,6 +9,7 @@ using StockAlertBot.Infrastructure.Data;
 using StockAlertBot.Application.Services;
 using StockAlertBot.Domain.Entities;
 using Microsoft.EntityFrameworkCore.Sqlite;
+using StockAlertBot.Domain.Enums;
 
 namespace StockAlertBot.Infrastructure.BackgroundJobs
 {
@@ -73,7 +74,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 }
         private static bool ShouldTrigger(StockAlert alert, decimal price)
         {
-            return alert.Condition == "ABOVE"
+            return alert.Condition == AlertCondition.GreaterThan
                 ? price > alert.TargetPrice
                 : price < alert.TargetPrice;
         }

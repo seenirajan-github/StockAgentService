@@ -44,9 +44,8 @@ namespace StockAlertBot.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Condition")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Condition")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
@@ -57,6 +56,9 @@ namespace StockAlertBot.Infrastructure.Migrations
                     b.Property<bool>("IsTriggered")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Market")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -65,17 +67,60 @@ namespace StockAlertBot.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("Symbol")
-                        .HasColumnType("INTEGER");
-
                     b.Property<decimal>("TargetPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TriggeredAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Symbol", "IsActive");
+                    b.HasIndex("StockSymbol", "IsActive");
 
                     b.ToTable("StockAlerts", (string)null);
+                });
+
+            modelBuilder.Entity("StockAlertBot.Domain.Entities.ZerodhaInstrument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Exchange")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("InstrumentToken")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TradingSymbol")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZerodhaInstrument", (string)null);
+                });
+
+            modelBuilder.Entity("StockAlertBot.Domain.Entities.ZerodhaSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ZerodhaSession", (string)null);
                 });
 #pragma warning restore 612, 618
         }

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using StockAlertBot.Application.Interfaces;
+using StockAlertBot.Domain.Enums;
 
 namespace StockAlertBot.Infrastructure.InfraServices
 {
@@ -19,7 +20,7 @@ namespace StockAlertBot.Infrastructure.InfraServices
         _config = config;
     }
 
-    public async Task<decimal> GetCurrentPriceAsync(string symbol)
+    public async Task<decimal> GetCurrentPriceAsync(string symbol, Market market)
     {
         var apiKey = _config["StockApi:AlphaVantageApiKey"];
         var url = $"{_config["StockApi:BaseUrl"]}?function=GLOBAL_QUOTE&symbol={symbol}&apikey={apiKey}";
