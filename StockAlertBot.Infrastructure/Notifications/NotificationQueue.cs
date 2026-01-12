@@ -24,27 +24,29 @@ namespace StockAlertBot.Infrastructure.Notifications
 
         public async Task QueueAsync(int alertId)
         {
-            var exists = await _db.Notifications.AnyAsync(
-                x => x.AlertId == alertId && x.Channel == NotificationChannelType.Console
-            );
+            foreach (var channel in new[]
+    {
+        NotificationChannelType.Console,
+        NotificationChannelType.WhatsApp
+    }){var exists = await _db.Notifications.AnyAsync(
+                x => x.AlertId == alertId && x.Channel == channel);
 
             if (exists)
-                return;
+                continue;
 
-            var notification = new Notification
+            _db.Notifications.Add(new Notification
             {
                 AlertId = alertId,
-                Channel = NotificationChannelType.Console,
+                Channel = channel,
                 Status = "Pending"
-            };
-
-            _db.Notifications.Add(notification);
+            });
             await _db.SaveChangesAsync();
 
             _logger.LogInformation(
                 "🕒 Notification queued | AlertId={AlertId}",
                 alertId
-            );
+            );}
+            
         }
     }
 }

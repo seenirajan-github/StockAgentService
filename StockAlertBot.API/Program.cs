@@ -52,6 +52,8 @@ builder.Services.AddScoped<IWhatsAppMessageHandler, WhatsAppMessageHandler>();
 builder.Services.AddScoped<IWhatsAppSender, WhatsAppSender>();
 builder.Services.AddScoped<IAlertTextParser, AlertTextParser>();
 builder.Services.AddScoped<IAlertLimitService, AlertLimitService>();
+builder.Services.AddScoped<INotificationChannel, ConsoleNotificationService>();
+builder.Services.AddScoped<INotificationChannel, WhatsAppNotificationChannel>();
 
 builder.Services.AddHttpClient();
 
