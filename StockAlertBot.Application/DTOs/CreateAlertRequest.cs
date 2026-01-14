@@ -10,7 +10,7 @@ namespace StockAlertBot.Application.DTOs
     {
     public string StockSymbol { get; set; } = default!;
     public decimal TargetPrice { get; set; }
-    public AlertCondition Condition { get; set; } = default!;
+    public AlertCondition Condition { get; set; }
     public string PhoneNumber { get; set; } = default!;
     public Market? Market { get; set; }
     }

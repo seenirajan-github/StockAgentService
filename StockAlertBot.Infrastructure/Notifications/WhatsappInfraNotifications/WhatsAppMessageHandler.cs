@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -33,12 +34,32 @@ namespace StockAlertBot.Infrastructure.Notifications.WhatsappInfraNotifications
             _logger = logger;
         }
 
-        public async Task HandleAsync(dynamic payload)
+        public async Task HandleAsync(JsonElement payload)
         {
-            var message = payload.entry[0].changes[0].value.messages[0];
-            var phone = (string)message.from;
-            var text = (string?)message.text?.body;
-
+            if (!payload.TryGetProperty("entry", out JsonElement entryArray))
+            {
+                _logger.LogInformation("ℹ️ Webhook received without entry");
+                return;
+            }
+            var change = entryArray[0]
+                .GetProperty("changes")[0]
+                .GetProperty("value");
+            if (!change.TryGetProperty("messages", out JsonElement messages))
+            {
+                _logger.LogInformation("ℹ️ Webhook event without messages");
+                return;
+            }
+            var message = messages[0];
+            var phone = message.GetProperty("from").GetString();
+            var text = message.GetProperty("text").GetProperty("body").GetString();
+if (string.IsNullOrWhiteSpace(phone) || string.IsNullOrWhiteSpace(text))
+            {
+                _logger.LogWarning("⚠️ Invalid WhatsApp message payload");
+                return;
+            }
+            _logger.LogInformation(
+                "📩 WhatsApp message received from {Phone}: {Text}",
+                phone, text);
             var user = await _db.WhatsAppUsers
                 .FirstOrDefaultAsync(x => x.PhoneNumber == phone);
 
@@ -56,7 +77,7 @@ namespace StockAlertBot.Infrastructure.Notifications.WhatsappInfraNotifications
                 return;
             }
 
-            user.LastSeenAt = System.DateTime.UtcNow;
+            user.LastSeenAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
 
             await HandleMenu(phone, text);

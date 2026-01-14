@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using StockAlertBot.Application.Interfaces.WhatsAppInterfaces;
@@ -40,7 +41,7 @@ namespace StockAlertBot.API.Controllers
 
         // Incoming messages
         [HttpPost]
-        public async Task<IActionResult> Receive([FromBody] dynamic payload)
+        public async Task<IActionResult> Receive([FromBody] JsonElement payload)
         {
             await _handler.HandleAsync(payload);
             return Ok();
