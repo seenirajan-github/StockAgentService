@@ -5,6 +5,20 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+
+# ASP.NET Core environment-specific overrides (contain real secrets locally)
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+
+# SQLite WAL/SHM temp files (not the db itself – db is tracked)
+*.db-shm
+*.db-wal
+
+# Serilog / application log files
+StockAlertBot.API/Logs/
 
 # User-specific files
 *.rsuser
